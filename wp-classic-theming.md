@@ -12,11 +12,16 @@ When a design file is available: Read this skill first, then read and follow `th
 
 ## Absolute Rules
 
-- **NO DUPLICATED VARIABLES**: Do not redeclare in `style.css` any color, spacing, or typography value already defined in `theme.json`. Use the matching `--wp--preset--`* CSS custom property instead.
-- **NO HARD-CODED FONT SIZES**: Do not set `font-size` in `style.css` or inline in HTML. Use `--wp--preset--font-size--`* variables.
-- **NO HARD-CODED SPACING**: Do not use literal `padding` or `margin` values. Use `--wp--preset--spacing--`* variables.
+- **NO DUPLICATED VARIABLES**: Do not redeclare in `style.css` any color, spacing, or typography value already defined in `theme.json`. Use the matching `--wp--preset--`\* CSS custom property instead.
+
+- **NO HARD-CODED FONT SIZES**: Do not set `font-size` in `style.css` or inline in HTML. Use `--wp--preset--font-size--`\* variables.
+
+- **NO HARD-CODED SPACING**: Do not use literal `padding` or `margin` values. Use `--wp--preset--spacing--`\* variables.
+
 - **NO MIXED OUTPUT**: PHP templates (`front-page.php`, `index.php`, `single.php`, `page.php`, `header.php`, `footer.php`, etc.) are plain HTML/PHP. Never insert `<!-- wp:* -->` comments into PHP templates. Block markup lives only in `patterns/*.php` and in post content saved through the editor.
+
 - **LOAD GOOGLE FONTS LOCALLY, NOT FROM CDN**: Download .`woff2` files into `assets/fonts/`, declare each family with `fontFace` in `theme.json` (WordPress emits `@font-face` on the front end and in the editor), never use `.ttf`, `.otf`, `fonts.googleapis.com`, or `fonts.gstatic.com`.
+
 - **PAGE CONTENT LIVES IN PHP TEMPLATES, NOT IN THE DATABASE**: Static pages (Home, About, Services, Contact, etc.) may exist in the database — the matching PHP template always wins for the route. Write each page's layout and copy directly in its template — `front-page.php` for the homepage, `page-{slug}.php` (e.g., `page-about.php`, `page-services.php`, `page-contact.php`) for every other static page — never source a page body from `the_content()` against the main query. Sub-queries (`new WP_Query()`) for self-contained strips are fine.
 
 ## Theme Architecture
@@ -43,50 +48,51 @@ theme-slug/
 |-- searchform.php
 |-- component-library.php
 |-- layout-library.php
-|-- components/
-|   |-- buttons.php
-|   |-- cards.php
-|   |-- navigation.php
-|   |-- forms.php
-|   `-- content-card.php
-|-- layouts/
-|   |-- hero.php
-|   |-- service-grid.php
-|   |-- cta.php
-|   `-- blog-preview.php
 |-- template-parts/
 |   |-- header/site-branding.php
 |   |-- content/content.php
 |   |-- content/content-page.php
 |   |-- content/content-single.php
 |   |-- content/content-none.php
-|   `-- footer/site-info.php
+|   |-- footer/site-info.php
+|   `-- components/
+|   |  |-- buttons.php
+|   |  |-- cards.php
+|   |  |-- navigation.php
+|   |  |-- forms.php
+|   |  `-- content-card.php
+|   `-- layouts/
+|      |-- hero.php
+|      |-- service-grid.php
+|      |-- cta.php
+|      `-- blog-preview.php
 `-- assets/
     |-- fonts/
     |-- images/
+    |-- css/
     `-- js/
 ```
 
 **Negative rules:**
 
 - Do **NOT** create a `templates/` directory or any `.html` template files.
+
 - Do **NOT** create a root-level `parts/` directory — fragments belong under `template-parts/` via get_template_part()
+
 - Do **NOT** add `customTemplates` or `templateParts` keys to `theme.json` — those are FSE-only.
 
 ### Template Hierarchy Cheat-Sheet
 
 WordPress walks this hierarchy per request and uses the first file that exists:
 
-
 | Request               | First match wins                                                     |
-| --------------------- | -------------------------------------------------------------------- |
+| :-------------------- | :------------------------------------------------------------------- |
 | Homepage              | `front-page.php` → `home.php` → `index.php`                          |
 | Blog index            | `home.php` → `index.php`                                             |
 | Single post           | `single-{post-type}.php` → `single.php` → `index.php`                |
 | Static page           | `page-{slug}.php` → `page-{id}.php` → `page.php` → `index.php`       |
 | Category / Tag / Date | `category-{slug}.php` → `category.php` → `archive.php` → `index.php` |
 | Search / 404          | `search.php` / `404.php` → `index.php`                               |
-
 
 `front-page.php` short-circuits the homepage, and `home.php` renders the blog posts index. `is_home()` is **false** on the homepage — use `is_front_page()` instead.
 
@@ -111,17 +117,25 @@ The central configuration for a hybrid theme. For more context check ./reference
     "appearanceTools": true,
     "layout": { "contentSize": "800px", "wideSize": "1280px" },
     "color": {
-      "palette": [ /* 5-9 colors: primary, secondary, accent, base, base-2, contrast */ ],
+      "palette": [
+        /* 5-9 colors: primary, secondary, accent, base, base-2, contrast */
+      ],
       "defaultPalette": false,
       "defaultGradients": false
     },
     "typography": {
-      "fontFamilies": [ /* heading + body font families */ ],
-      "fontSizes": [ /* 5-8 step scale: small through huge (sm, p or md, h6-h1) */ ]
+      "fontFamilies": [
+        /* heading + body font families */
+      ],
+      "fontSizes": [
+        /* 5-8 step scale: small through huge (sm, p or md, h6-h1) */
+      ]
     },
     "spacing": {
       "units": ["px", "em", "rem", "%", "vw", "vh"],
-      "spacingSizes": [ /* 6 steps from compact to spacious */ ]
+      "spacingSizes": [
+        /* 6 steps from compact to spacious */
+      ]
     }
   }
 }
@@ -134,18 +148,40 @@ The central configuration for a hybrid theme. For more context check ./reference
 ```json
 {
   "styles": {
-    "color": { /* background + text from palette */ },
-    "typography": { /* body font family, medium size, line-height 1.5-1.65 */ },
+    "color": {
+      /* background + text from palette */
+    },
+    "typography": {
+      /* body font family, medium size, line-height 1.5-1.65 */
+    },
     "elements": {
-      "heading": { /* shared heading defaults only */ },
-      "h1": { /* heading-1 size/weight/line-height */ },
-      "h2": { /* heading-2 size/weight/line-height */ },
-      "h3": { /* heading-3 size/weight/line-height */ },
-      "h4": { /* heading-4 size/weight/line-height */ },
-      "h5": { /* heading-5 size/weight/line-height */ },
-      "h6": { /* heading-6 size/weight/line-height */ },
-      "link": { /* accent color */ },
-      "button": { /* accent background, light text, border-radius */ }
+      "heading": {
+        /* shared heading defaults only */
+      },
+      "h1": {
+        /* heading-1 size/weight/line-height */
+      },
+      "h2": {
+        /* heading-2 size/weight/line-height */
+      },
+      "h3": {
+        /* heading-3 size/weight/line-height */
+      },
+      "h4": {
+        /* heading-4 size/weight/line-height */
+      },
+      "h5": {
+        /* heading-5 size/weight/line-height */
+      },
+      "h6": {
+        /* heading-6 size/weight/line-height */
+      },
+      "link": {
+        /* accent color */
+      },
+      "button": {
+        /* accent background, light text, border-radius */
+      }
     }
   }
 }
@@ -201,15 +237,20 @@ Define a shared `heading` baseline, then isolate `h1` through `h6`. Do not rely 
 
 **CSS variables PHP templates can rely on:** `--wp--preset--color--{slug}`, `--wp--preset--font-size--{slug}`, `--wp--preset--font-family--{slug}`, `--wp--preset--spacing--{slug}`, `--wp--style--global--content-size`, `--wp--style--global--wide-size`. Hand-written `.alignwide` containers should reference `--wp--style--global--wide-size`; `.alignfull` should be `width: 100%`. Don't hard-code `1280px` anywhere.
 
-- `**appearanceTools: true`** lives in `theme.json`, not `functions.php`.
-- **For theme.json defaults to apply to `the_content()` block output**, `functions.php` must call `add_theme_support( 'wp-block-styles' )` and `add_editor_style( 'style.css' )`.
-- **Do NOT add `customTemplates` or `templateParts` keys** — FSE-only.
+- `**appearanceTools: true`\*\* lives in `theme.json`, not `functions.php`.
+
+- **For theme.json defaults to apply to** **`the_content()`** **block output**, `functions.php` must call `add_theme_support( 'wp-block-styles' )` and `add_editor_style( 'style.css' )`.
+
+- **Do NOT add** **`customTemplates`** **or** **`templateParts`** **keys** — FSE-only.
 
 ## Typography
 
 - **Design file first**: When a design file is available (Figma, Pencil, approved HTML mockups, or `design-tokens.json` from the design package), use its font families, weights, and sizes as the source of truth. Map them into `theme.json` `fontFamilies` and `fontSizes` — they override the generic defaults below.
-- **Font size scale** (fallback when no design file): Body: 1rem. Headings: scale modestly (h1 ≤ 2.5–3rem). Cap display text at ~3.5rem max. Avoid sizes above 4rem. A good 6-step scale: 0.875rem / 1rem / 1.25rem / 1.75rem / 2.25rem / clamp(2.5rem, 4vw, 3.5rem).
-- **Responsive sizes with `clamp()`**: When the design specifies separate mobile (min) and desktop (max) font sizes for the same token or element, combine them in `theme.json` with `clamp(min, preferred, max)` — mobile value as the minimum, desktop as the maximum. Convert px to rem (÷ 16). Example: h1 at 32px mobile / 56px desktop → `"size": "clamp(2rem, 4vw + 1rem, 3.5rem)"`. Use a single fixed size when the design gives only one breakpoint value.
+
+- **Font size scale** (fallback when no design file): Body: 1rem. Headings: scale modestly (h1 ≤ 2.5–3rem). Cap display text at \~3.5rem max. Avoid sizes above 4rem. A good 6-step scale: 0.875rem / 1rem / 1.25rem / 1.75rem / 2.25rem / clamp(2.5rem, 4vw, 3.5rem).
+
+- **Responsive sizes with** **`clamp()`**: When the design specifies separate mobile (min) and desktop (max) font sizes for the same token or element, combine them in `theme.json` with `clamp(min, preferred, max)` — mobile value as the minimum, desktop as the maximum. Convert px to rem (÷ 16). Example: h1 at 32px mobile / 56px desktop → `"size": "clamp(2rem, 4vw + 1rem, 3.5rem)"`. Use a single fixed size when the design gives only one breakpoint value.
+
 - **Line height**: Body text: 1.5–1.65. Headings: 1.1–1.3. Never below 1.0. Pull values from the design file when specified.
 
 ## PHP Templates
@@ -243,7 +284,7 @@ Branch behavior in templates: `is_front_page()`, `is_home()` (blog index — **f
 
 ### Standard loop-driven templates
 
-`index.php`, `single.php`, `page.php`, `archive.php`, `search.php`, `home.php`, `404.php` all follow the same shape — `get_header()`, a main element, the loop (via a `template-parts/content/`* fragment), pagination, `get_footer()`. One representative skeleton:
+`index.php`, `single.php`, `page.php`, `archive.php`, `search.php`, `home.php`, `404.php` all follow the same shape — `get_header()`, a main element, the loop (via a `template-parts/content/`\* fragment), pagination, `get_footer()`. One representative skeleton:
 
 ```php
 <?php get_header(); ?>
@@ -264,16 +305,14 @@ Branch behavior in templates: `is_front_page()`, `is_home()` (blog index — **f
 
 Per-template differences from the skeleton above:
 
-
-| Template      | Difference                                                                                                                                     |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `single.php`  | Drop the `if ( have_posts() )` outer guard. Inside the loop, add `the_post_thumbnail()` and `comments_template()` (guarded by `comments_open() |
-| `page.php`    | Generic fallback — `front-page.php` and `page-{slug}.php` win first. Drops pagination. Falls back to `the_content()` from the saved page row.  |
-| `archive.php` | Add a `<header class="page-header alignwide">` with `the_archive_title()` and `the_archive_description()` before the loop.                     |
-| `search.php`  | Page header uses `printf( esc_html__( 'Search results for: %s' ), esc_html( get_search_query() ) )`.                                           |
-| `home.php`    | Page header titled "Latest posts". Loaded when the user navigates to the assigned Posts page.                                                  |
-| `404.php`     | No loop. Hand-written copy + `home_url()` link + `get_search_form()`.                                                                          |
-
+| Template      | Difference                                                                                                                                      |
+| :------------ | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `single.php`  | Drop the `if ( have_posts() )` outer guard. Inside the loop, add `the_post_thumbnail()` and `comments_template()` (guarded by \`comments_open() |
+| `page.php`    | Generic fallback — `front-page.php` and `page-{slug}.php` win first. Drops pagination. Falls back to `the_content()` from the saved page row.   |
+| `archive.php` | Add a `<header class="page-header alignwide">` with `the_archive_title()` and `the_archive_description()` before the loop.                      |
+| `search.php`  | Page header uses `printf( esc_html__( 'Search results for: %s' ), esc_html( get_search_query() ) )`.                                            |
+| `home.php`    | Page header titled "Latest posts". Loaded when the user navigates to the assigned Posts page.                                                   |
+| `404.php`     | No loop. Hand-written copy + `home_url()` link + `get_search_form()`.                                                                           |
 
 ### `front-page.php` (hand-written homepage)
 
@@ -282,10 +321,15 @@ The key template for this skill. Plain semantic HTML — no block markup, no `th
 **Rules:**
 
 - No `<!-- wp:* -->` comments anywhere.
+
 - Write the homepage's layout and copy directly as HTML — never `the_content()` on the main query.
+
 - Use `home_url()` / `get_theme_file_uri()` / `esc_url()` for every link and asset reference.
+
 - Use `alignfull` / `alignwide` so the layout matches the editor's wide/full widths.
+
 - Use `wp-element-button` on CTA links so theme.json button styles apply identically to block-rendered buttons.
+
 - Animation, typography, and card classes are the same set used by patterns and `style.css`.
 
 ```php
@@ -389,7 +433,9 @@ get_header();
 
 The same pattern repeats for `page-services.php`, `page-contact.php`, and so on — one PHP template per static page in the navigation. A request for `/about/` resolves the page row, the hierarchy picks `page-about.php`, and the hand-written HTML is what users see.
 
-## Template Parts (Header, Footer, Sidebar, Fragments)
+## Template Parts (Header, Footer, Sidebar, Fragments, Components)
+
+For components, where applicable, mimic modern JS "props" by utilizing the args array in WordPress's native get_template_part() function.
 
 ### `header.php`
 
@@ -429,7 +475,7 @@ The same pattern repeats for `page-services.php`, `page-contact.php`, and so on 
 </header>
 ```
 
-**Non-negotiable:** `language_attributes()`, `wp_head()` before `</head>`, `body_class()`, `wp_body_open()` right after `<body>`. **No literal `<title>` tag** — `wp_head()` emits it because `add_theme_support( 'title-tag' )` is set.
+**Non-negotiable:** `language_attributes()`, `wp_head()` before `</head>`, `body_class()`, `wp_body_open()` right after `<body>`. **No literal** **`<title>`** **tag** — `wp_head()` emits it because `add_theme_support( 'title-tag' )` is set.
 
 ### `footer.php`
 
@@ -565,7 +611,7 @@ function theme_slug_scroll_animations() {
                     observer.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.15 });
+        }, { threshold: 0.2 });
         els.forEach(function(el) { observer.observe(el); });
     });
     </script>
@@ -577,27 +623,28 @@ add_action( 'wp_footer', 'theme_slug_scroll_animations' );
 **Notes:**
 
 - `appearanceTools` lives in `theme.json`, not here.
+
 - **Do NOT** add `add_theme_support( 'block-templates' )` — that opts into WP 6.7+ PHP-registered block templates and conflicts with this architecture.
+
 - `add_editor_style()` implies `add_theme_support( 'editor-styles' )`.
-- Fonts come from `theme.json` `fontFace` (see "Local Fonts via theme.json"). No font enqueues here, no editor-asset hook for fonts. If you ever need editor-only JS/CSS *beyond* fonts, add an `enqueue_block_editor_assets` hook — but `add_editor_style( 'style.css' )` already covers the editor stylesheet, so most themes don't need it.
+
+- Fonts come from `theme.json` `fontFace` (see "Local Fonts via theme.json"). No font enqueues here, no editor-asset hook for fonts. If you ever need editor-only JS/CSS _beyond_ fonts, add an `enqueue_block_editor_assets` hook — but `add_editor_style( 'style.css' )` already covers the editor stylesheet, so most themes don't need it.
 
 ## Escaping in PHP Templates
 
 Every dynamic value output by a PHP template must be escaped in its context.
 
-
 | Context                               | Function                                                          |
-| ------------------------------------- | ----------------------------------------------------------------- |
+| :------------------------------------ | :---------------------------------------------------------------- |
 | HTML body text                        | `esc_html()`                                                      |
 | HTML attribute value                  | `esc_attr()`                                                      |
 | URL (href/src)                        | `esc_url()`                                                       |
 | Inline JavaScript value               | `esc_js()`                                                        |
 | Translated string in body / attribute | `esc_html__()` / `esc_html_e()` — `esc_attr__()` / `esc_attr_e()` |
 
-
 **Already escaping** (safe to call directly): `the_title()`, `the_permalink()`, `the_content()`, `the_excerpt()`, `wp_nav_menu()`, `the_custom_logo()`, `wp_head()`, `wp_footer()`, `bloginfo()`.
 
-**Need escaping** (wrap with `esc_`*): `get_the_title()`, `get_permalink()`, `get_the_excerpt()`, `bloginfo('description')`, `get_post_meta()`, `get_search_query()`.
+**Need escaping** (wrap with `esc_`\*): `get_the_title()`, `get_permalink()`, `get_the_excerpt()`, `bloginfo('description')`, `get_post_meta()`, `get_search_query()`.
 
 **Banned:** `eval()`, `create_function()`, `shell_exec()`, `exec()`, `system()`, `extract()` on user data.
 
@@ -625,15 +672,20 @@ Always bring across custom CSS from the design into `style.css` that isn't achie
 ### CSS & Layout Standards
 
 - **Layout engine**: Default to CSS Grid and Flexbox for structure. Do not use floats or positioning as layout fallbacks.
+
 - **Syntax & naming**: Use native CSS nesting with semantic, descriptive class names. Do not use BEM (`block__element--modifier`).
+
 - **Breakpoints**: Tablet `@media (max-width: 1024px)`. Mobile `@media (max-width: 600px)`.
+
 - **Section alignment**: First-level `<section>` wrappers (`alignfull`) must not set horizontal padding. Center content in an inner container with `max-width` and `margin: 0 auto` (e.g. `.alignwide`).
 
 ### Baseline rules every hybrid theme needs
 
 ```css
 /* Layout containers shared by PHP templates and block content */
-.alignfull { width: 100%; }
+.alignfull {
+  width: 100%;
+}
 .alignwide {
   max-width: var(--wp--style--global--wide-size);
   margin-inline: auto;
@@ -641,16 +693,28 @@ Always bring across custom CSS from the design into `style.css` that isn't achie
 }
 
 /* Top-margin resets */
-.site-footer { margin-block-start: 0; }
-.site-main > :first-child { margin-block-start: 0; }
+.site-footer {
+  margin-block-start: 0;
+}
+.site-main > :first-child {
+  margin-block-start: 0;
+}
 
 /* Accessibility: skip link */
 .skip-link.screen-reader-text {
-  position: absolute; left: -9999px; top: auto;
-  width: 1px; height: 1px; overflow: hidden;
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 .skip-link.screen-reader-text:focus {
-  left: 6px; top: 7px; width: auto; height: auto; z-index: 100000;
+  left: 6px;
+  top: 7px;
+  width: auto;
+  height: auto;
+  z-index: 100000;
 }
 ```
 
@@ -658,7 +722,8 @@ Always bring across custom CSS from the design into `style.css` that isn't achie
 
 Animation classes in `style.css` work across two surfaces:
 
-- **PHP templates and `front-page.php`**: apply classes directly on HTML elements (`<section class="alignfull fade-up">`).
+- **PHP templates and** **`front-page.php`**: apply classes directly on HTML elements (`<section class="alignfull fade-up">`).
+
 - **Block patterns and post-editor content**: apply classes via the `className` JSON attribute on the block, e.g. `<!-- wp:group {"className":"fade-up","align":"full"} -->`.
 
 ### Animation classes (`style.css`)
@@ -668,42 +733,114 @@ Generate and adapt these — examples only, don't limit yourself to them.
 **Entrance animations:**
 
 ```css
-.fade-up { opacity: 0; transform: translateY(30px); animation: fadeUp 0.6s ease forwards; }
-.fade-in { opacity: 0; animation: fadeIn 0.6s ease forwards; }
-.slide-in-left { opacity: 0; transform: translateX(-40px); animation: slideIn 0.7s ease forwards; }
-.slide-in-right { opacity: 0; transform: translateX(40px); animation: slideIn 0.7s ease forwards; }
+.fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fadeUp 0.6s ease forwards;
+}
+.fade-in {
+  opacity: 0;
+  animation: fadeIn 0.6s ease forwards;
+}
+.slide-in-left {
+  opacity: 0;
+  transform: translateX(-40px);
+  animation: slideIn 0.7s ease forwards;
+}
+.slide-in-right {
+  opacity: 0;
+  transform: translateX(40px);
+  animation: slideIn 0.7s ease forwards;
+}
 
-@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
-@keyframes fadeIn { to { opacity: 1; } }
-@keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+@keyframes fadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slideIn {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 ```
 
 **Staggered children** (delays via nth-child):
 
 ```css
-.stagger-children > * { opacity: 0; transform: translateY(20px); animation: fadeUp 0.5s ease forwards; }
-.stagger-children > *:nth-child(1) { animation-delay: 0.1s; }
-.stagger-children > *:nth-child(2) { animation-delay: 0.2s; }
-.stagger-children > *:nth-child(3) { animation-delay: 0.3s; }
-.stagger-children > *:nth-child(4) { animation-delay: 0.4s; }
+.stagger-children > * {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.5s ease forwards;
+}
+.stagger-children > *:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.stagger-children > *:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.stagger-children > *:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.stagger-children > *:nth-child(4) {
+  animation-delay: 0.4s;
+}
 ```
 
 **Interactive transitions:**
 
 ```css
-.hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-.hover-lift:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.15); }
-.hover-glow { transition: box-shadow 0.3s ease; }
-.hover-glow:hover { box-shadow: 0 0 20px rgba(var(--wp--preset--color--accent-rgb, 0,0,0), 0.3); }
+.hover-lift {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+.hover-glow {
+  transition: box-shadow 0.3s ease;
+}
+.hover-glow:hover {
+  box-shadow: 0 0 20px rgba(var(--wp--preset--color--accent-rgb, 0, 0, 0), 0.3);
+}
 ```
 
 **Continuous ambient motion:**
 
 ```css
-.float { animation: float 3s ease-in-out infinite; }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-.pulse-subtle { animation: pulse 2s ease-in-out infinite; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+.float {
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.pulse-subtle {
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
 ```
 
 ### Scroll-triggered reveals
@@ -711,8 +848,17 @@ Generate and adapt these — examples only, don't limit yourself to them.
 The IntersectionObserver script in `functions.php` (`wp_footer` hook) adds `.is-visible` to elements with `.animate-on-scroll` as they enter the viewport. Pair with:
 
 ```css
-.animate-on-scroll { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
-.animate-on-scroll.is-visible { opacity: 1; transform: translateY(0); }
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+.animate-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
 ```
 
 Apply `animate-on-scroll` to section-level wrappers in PHP templates (`<section class="alignfull animate-on-scroll">`) or via `className` in block patterns.
@@ -721,11 +867,18 @@ Apply `animate-on-scroll` to section-level wrappers in PHP templates (`<section 
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
-  .animate-on-scroll, .fade-up, .fade-in, .slide-in-left, .slide-in-right, .scale-up {
+  .animate-on-scroll,
+  .fade-up,
+  .fade-in,
+  .slide-in-left,
+  .slide-in-right,
+  .scale-up {
     opacity: 1 !important;
     transform: none !important;
   }
@@ -766,9 +919,20 @@ For equal-height, equal-width cards (with optional bottom-aligned CTAs), use the
 Use `wp:columns` with `className: "equal-cards"`. Each `wp:column` gets `verticalAlignment: "stretch"` and `width: "X%"` where X = 100 / number_of_cards (2 cards = 50%, 3 = 33.33%, 4 = 25%). All cards must sum to 100%. Images: `style="height:200px;object-fit:cover;width:100%"`.
 
 ```css
-.equal-cards > .wp-block-column { display: flex; flex-direction: column; flex-grow: 0; }
-.equal-cards > .wp-block-column > .wp-block-group { display: flex; flex-direction: column; flex-grow: 1; }
-.equal-cards .cta-bottom { margin-top: auto; justify-content: center; }
+.equal-cards > .wp-block-column {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 0;
+}
+.equal-cards > .wp-block-column > .wp-block-group {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+.equal-cards .cta-bottom {
+  margin-top: auto;
+  justify-content: center;
+}
 ```
 
 ### In `front-page.php` / `page-{slug}.php`
@@ -779,8 +943,11 @@ Use CSS grid directly:
 <section class="alignfull features">
   <div class="alignwide features__grid">
     <article class="feature-card">
-      <h2>Fast</h2><p>Lightning-quick load times.</p>
-      <p class="cta-bottom"><a class="wp-element-button" href="/learn-more/">Learn more</a></p>
+      <h2>Fast</h2>
+      <p>Lightning-quick load times.</p>
+      <p class="cta-bottom">
+        <a class="wp-element-button" href="/learn-more/">Learn more</a>
+      </p>
     </article>
     <!-- repeat -->
   </div>
@@ -793,8 +960,13 @@ Use CSS grid directly:
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--wp--preset--spacing--50, 2rem);
 }
-.feature-card { display: flex; flex-direction: column; }
-.feature-card .cta-bottom { margin-top: auto; }
+.feature-card {
+  display: flex;
+  flex-direction: column;
+}
+.feature-card .cta-bottom {
+  margin-top: auto;
+}
 ```
 
 ## Landing Page Composition (When no design file is available)
@@ -806,28 +978,26 @@ Think like a landing page designer, not a template assembler. Every section shou
 Apply to both `front-page.php` / `page-{slug}.php` (hand-written HTML) and block patterns / post content.
 
 - **Full-bleed wrapper, constrained content**: every major section spans the viewport edge-to-edge, with an inner container that constrains text/cards to the wide content width.
+
 - **Visual rhythm**: alternate visual treatments between adjacent sections (background, layout pattern, image side, grid vs. single column). If two adjacent sections look the same, the page feels monotonous.
+
 - **Section choice is contextual**: portfolios need a project gallery; SaaS needs feature grids; restaurants need imagery and menus; agencies need case studies and social proof. Pick sections that serve the site's primary goal.
+
 - **No decorative HTML comments**: never insert labels like `<!-- Hero Section -->`.
-- **No `<!-- wp:html -->` blocks** in patterns/post content — decompose into core blocks.
 
+- **No** **`<!-- wp:html -->`** **blocks** in patterns/post content — decompose into core blocks.
 
-| Technique               | Implementation                                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| Alternating backgrounds | Alternate `backgroundColor` between `background`/`surface`, or `primary`/`secondary` for bold sections. |
-| Full-bleed imagery      | Cover blocks (`align: full`) with `overlayColor` from the palette.                                      |
-| Edge-to-edge media-text | `wp:media-text` with `align: full` for alternating image/content sides.                                 |
-| Bold CTA bands          | Full-width group with `primary`/`accent` background, centered text.                                     |
-| Spacer breaks           | `wp:spacer` between sections.                                                                           |
-
-
-### Syntax: PHP templates (hand-written HTML)
+## Syntax: PHP templates (hand-written HTML)
 
 - Every major section: `<section class="alignfull section-name">`.
+
 - Inner container: `<div class="alignwide">`.
+
 - Background colors via CSS classes that reference `var(--wp--preset--color--{slug})`.
+
 - CTAs: `<a class="wp-element-button" href="<?php echo esc_url( ... ); ?>">`.
-- Animation classes apply directly on the HTML element.
+
+\- Animation classes apply directly on the HTML element.
 
 ## Image Handling
 
@@ -838,12 +1008,19 @@ ONLY add user-provided images / image URLs to the initial site build. Look at us
 When no user images are available, convey atmosphere through:
 
 - **CSS Gradients** — linear, radial, conic for depth and color
-- **Color Blocks** — bold backgrounds to create hierarchy
-- **Typography as Design** — large distinctive headings, creative pairing
-- **CSS Patterns** — repeating gradients (stripes, dots, grids)
-- **Shadows & Depth** — box-shadow, text-shadow, drop-shadow
-- **Borders & Frames** — outlines, decorative frames
-- **Spacing & Layout** — generous whitespace or controlled density
-- **CSS Pseudo-elements** — `::before` / `::after` for decorative elements
-- **Color Overlays** — layered divs with transparency
 
+- **Color Blocks** — bold backgrounds to create hierarchy
+
+- **Typography as Design** — large distinctive headings, creative pairing
+
+- **CSS Patterns** — repeating gradients (stripes, dots, grids)
+
+- **Shadows & Depth** — box-shadow, text-shadow, drop-shadow
+
+- **Borders & Frames** — outlines, decorative frames
+
+- **Spacing & Layout** — generous whitespace or controlled density
+
+- **CSS Pseudo-elements** — `::before` / `::after` for decorative elements
+
+- **Color Overlays** — layered divs with transparency
