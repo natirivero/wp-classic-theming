@@ -1,4 +1,4 @@
----
+***
 
 ## name: wordpress-classic-theming
 
@@ -77,7 +77,7 @@ theme-slug/
 
 - Do **NOT** create a `templates/` directory or any `.html` template files.
 
-- Do **NOT** create a root-level `parts/` directory — fragments belong under `template-parts/` via get_template_part()
+- Do **NOT** create a root-level `parts/` directory — fragments belong under `template-parts/` via get\_template\_part()
 
 - Do **NOT** add `customTemplates` or `templateParts` keys to `theme.json` — those are FSE-only.
 
@@ -117,25 +117,17 @@ The central configuration for a hybrid theme. For more context check ./reference
     "appearanceTools": true,
     "layout": { "contentSize": "800px", "wideSize": "1280px" },
     "color": {
-      "palette": [
-        /* 5-9 colors: primary, secondary, accent, base, base-2, contrast */
-      ],
+      "palette": [ /* 5-9 colors: primary, secondary, accent, base, base-2, contrast */ ],
       "defaultPalette": false,
       "defaultGradients": false
     },
     "typography": {
-      "fontFamilies": [
-        /* heading + body font families */
-      ],
-      "fontSizes": [
-        /* 5-8 step scale: small through huge (sm, p or md, h6-h1) */
-      ]
+      "fontFamilies": [ /* heading + body font families */ ],
+      "fontSizes": [ /* 5-8 step scale: small through huge (sm, p or md, h6-h1) */ ]
     },
     "spacing": {
       "units": ["px", "em", "rem", "%", "vw", "vh"],
-      "spacingSizes": [
-        /* 6 steps from compact to spacious */
-      ]
+      "spacingSizes": [ /* 6 steps from compact to spacious */ ]
     }
   }
 }
@@ -148,40 +140,18 @@ The central configuration for a hybrid theme. For more context check ./reference
 ```json
 {
   "styles": {
-    "color": {
-      /* background + text from palette */
-    },
-    "typography": {
-      /* body font family, medium size, line-height 1.5-1.65 */
-    },
+    "color": { /* background + text from palette */ },
+    "typography": { /* body font family, medium size, line-height 1.5-1.65 */ },
     "elements": {
-      "heading": {
-        /* shared heading defaults only */
-      },
-      "h1": {
-        /* heading-1 size/weight/line-height */
-      },
-      "h2": {
-        /* heading-2 size/weight/line-height */
-      },
-      "h3": {
-        /* heading-3 size/weight/line-height */
-      },
-      "h4": {
-        /* heading-4 size/weight/line-height */
-      },
-      "h5": {
-        /* heading-5 size/weight/line-height */
-      },
-      "h6": {
-        /* heading-6 size/weight/line-height */
-      },
-      "link": {
-        /* accent color */
-      },
-      "button": {
-        /* accent background, light text, border-radius */
-      }
+      "heading": { /* shared heading defaults only */ },
+      "h1": { /* heading-1 size/weight/line-height */ },
+      "h2": { /* heading-2 size/weight/line-height */ },
+      "h3": { /* heading-3 size/weight/line-height */ },
+      "h4": { /* heading-4 size/weight/line-height */ },
+      "h5": { /* heading-5 size/weight/line-height */ },
+      "h6": { /* heading-6 size/weight/line-height */ },
+      "link": { /* accent color */ },
+      "button": { /* accent background, light text, border-radius */ }
     }
   }
 }
@@ -305,14 +275,14 @@ Branch behavior in templates: `is_front_page()`, `is_home()` (blog index — **f
 
 Per-template differences from the skeleton above:
 
-| Template      | Difference                                                                                                                                      |
-| :------------ | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `single.php`  | Drop the `if ( have_posts() )` outer guard. Inside the loop, add `the_post_thumbnail()` and `comments_template()` (guarded by \`comments_open() |
-| `page.php`    | Generic fallback — `front-page.php` and `page-{slug}.php` win first. Drops pagination. Falls back to `the_content()` from the saved page row.   |
-| `archive.php` | Add a `<header class="page-header alignwide">` with `the_archive_title()` and `the_archive_description()` before the loop.                      |
-| `search.php`  | Page header uses `printf( esc_html__( 'Search results for: %s' ), esc_html( get_search_query() ) )`.                                            |
-| `home.php`    | Page header titled "Latest posts". Loaded when the user navigates to the assigned Posts page.                                                   |
-| `404.php`     | No loop. Hand-written copy + `home_url()` link + `get_search_form()`.                                                                           |
+| Template      | Difference                                                                                                                                       |
+| :------------ | :----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `single.php`  | Drop the `if ( have_posts() )` outer guard. Inside the loop, add `the_post_thumbnail()` and `comments_template()` (guarded by \`comments\_open() |
+| `page.php`    | Generic fallback — `front-page.php` and `page-{slug}.php` win first. Drops pagination. Falls back to `the_content()` from the saved page row.    |
+| `archive.php` | Add a `<header class="page-header alignwide">` with `the_archive_title()` and `the_archive_description()` before the loop.                       |
+| `search.php`  | Page header uses `printf( esc_html__( 'Search results for: %s' ), esc_html( get_search_query() ) )`.                                             |
+| `home.php`    | Page header titled "Latest posts". Loaded when the user navigates to the assigned Posts page.                                                    |
+| `404.php`     | No loop. Hand-written copy + `home_url()` link + `get_search_form()`.                                                                            |
 
 ### `front-page.php` (hand-written homepage)
 
@@ -435,7 +405,7 @@ The same pattern repeats for `page-services.php`, `page-contact.php`, and so on 
 
 ## Template Parts (Header, Footer, Sidebar, Fragments, Components)
 
-For components, where applicable, mimic modern JS "props" by utilizing the args array in WordPress's native get_template_part() function.
+For components, where applicable, mimic modern JS "props" by utilizing the args array in WordPress's native get\_template\_part() function.
 
 ### `header.php`
 
@@ -596,28 +566,6 @@ function theme_slug_register_pattern_category() {
     register_block_pattern_category( 'theme-slug', array( 'label' => __( 'Theme Patterns', 'theme-slug' ) ) );
 }
 add_action( 'init', 'theme_slug_register_pattern_category' );
-
-// Scroll-animation observer — front end only, via wp_footer.
-function theme_slug_scroll_animations() {
-    ?>
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var els = document.querySelectorAll('.animate-on-scroll');
-        if (!els.length) return;
-        var observer = new IntersectionObserver(function(entries) {
-            entries.forEach(function(entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.2 });
-        els.forEach(function(el) { observer.observe(el); });
-    });
-    </script>
-    <?php
-}
-add_action( 'wp_footer', 'theme_slug_scroll_animations' );
 ```
 
 **Notes:**
@@ -671,11 +619,11 @@ Always bring across custom CSS from the design into `style.css` that isn't achie
 
 ### CSS & Layout Standards
 
-- **Layout engine**: Default to CSS Grid and Flexbox for structure. Do not use floats or positioning as layout fallbacks.
+- **Layout engine**: Default to CSS Grid (main layout system for pages and sections) and Flexbox (for cards and other smaller components) for structure. Do not use floats or positioning as layout fallbacks.
 
-- **Syntax & naming**: Use native CSS nesting with semantic, descriptive class names. Do not use BEM (`block__element--modifier`).
+- **Syntax & naming**: Use native CSS nesting with semantic, descriptive class names. Do NOT use BEM (`block__element--modifier`).
 
-- **Breakpoints**: Tablet `@media (max-width: 1024px)`. Mobile `@media (max-width: 600px)`.
+- **Breakpoints**: Tablet `@media (max-width: 1024px)`. Mobile `@media (max-width: 767px)`.
 
 - **Section alignment**: First-level `<section>` wrappers (`alignfull`) must not set horizontal padding. Center content in an inner container with `max-width` and `margin: 0 auto` (e.g. `.alignwide`).
 
@@ -683,9 +631,7 @@ Always bring across custom CSS from the design into `style.css` that isn't achie
 
 ```css
 /* Layout containers shared by PHP templates and block content */
-.alignfull {
-  width: 100%;
-}
+.alignfull { width: 100%; }
 .alignwide {
   max-width: var(--wp--style--global--wide-size);
   margin-inline: auto;
@@ -693,28 +639,16 @@ Always bring across custom CSS from the design into `style.css` that isn't achie
 }
 
 /* Top-margin resets */
-.site-footer {
-  margin-block-start: 0;
-}
-.site-main > :first-child {
-  margin-block-start: 0;
-}
+.site-footer { margin-block-start: 0; }
+.site-main > :first-child { margin-block-start: 0; }
 
 /* Accessibility: skip link */
 .skip-link.screen-reader-text {
-  position: absolute;
-  left: -9999px;
-  top: auto;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+  position: absolute; left: -9999px; top: auto;
+  width: 1px; height: 1px; overflow: hidden;
 }
 .skip-link.screen-reader-text:focus {
-  left: 6px;
-  top: 7px;
-  width: auto;
-  height: auto;
-  z-index: 100000;
+  left: 6px; top: 7px; width: auto; height: auto; z-index: 100000;
 }
 ```
 
@@ -733,182 +667,43 @@ Generate and adapt these — examples only, don't limit yourself to them.
 **Entrance animations:**
 
 ```css
-.fade-up {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeUp 0.6s ease forwards;
-}
-.fade-in {
-  opacity: 0;
-  animation: fadeIn 0.6s ease forwards;
-}
-.slide-in-left {
-  opacity: 0;
-  transform: translateX(-40px);
-  animation: slideIn 0.7s ease forwards;
-}
-.slide-in-right {
-  opacity: 0;
-  transform: translateX(40px);
-  animation: slideIn 0.7s ease forwards;
-}
+.fade-up { opacity: 0; transform: translateY(30px); animation: fadeUp 0.6s ease forwards; }
+.fade-in { opacity: 0; animation: fadeIn 0.6s ease forwards; }
+.slide-in-left { opacity: 0; transform: translateX(-40px); animation: slideIn 0.7s ease forwards; }
+.slide-in-right { opacity: 0; transform: translateX(40px); animation: slideIn 0.7s ease forwards; }
 
-@keyframes fadeUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fadeIn {
-  to {
-    opacity: 1;
-  }
-}
-@keyframes slideIn {
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
 ```
 
 **Staggered children** (delays via nth-child):
 
 ```css
-.stagger-children > * {
-  opacity: 0;
-  transform: translateY(20px);
-  animation: fadeUp 0.5s ease forwards;
-}
-.stagger-children > *:nth-child(1) {
-  animation-delay: 0.1s;
-}
-.stagger-children > *:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.stagger-children > *:nth-child(3) {
-  animation-delay: 0.3s;
-}
-.stagger-children > *:nth-child(4) {
-  animation-delay: 0.4s;
-}
+.stagger-children > * { opacity: 0; transform: translateY(20px); animation: fadeUp 0.5s ease forwards; }
+.stagger-children > *:nth-child(1) { animation-delay: 0.1s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.2s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.3s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.4s; }
 ```
 
 **Interactive transitions:**
 
 ```css
-.hover-lift {
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
-}
-.hover-glow {
-  transition: box-shadow 0.3s ease;
-}
-.hover-glow:hover {
-  box-shadow: 0 0 20px rgba(var(--wp--preset--color--accent-rgb, 0, 0, 0), 0.3);
-}
+.hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.hover-lift:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.15); }
+.hover-glow { transition: box-shadow 0.3s ease; }
+.hover-glow:hover { box-shadow: 0 0 20px rgba(var(--wp--preset--color--accent-rgb, 0,0,0), 0.3); }
 ```
 
 **Continuous ambient motion:**
 
 ```css
-.float {
-  animation: float 3s ease-in-out infinite;
-}
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-.pulse-subtle {
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
+.float { animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.pulse-subtle { animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
 ```
-
-### Scroll-triggered reveals
-
-The IntersectionObserver script in `functions.php` (`wp_footer` hook) adds `.is-visible` to elements with `.animate-on-scroll` as they enter the viewport. Pair with:
-
-```css
-.animate-on-scroll {
-  opacity: 0;
-  transform: translateY(30px);
-  transition:
-    opacity 0.6s ease,
-    transform 0.6s ease;
-}
-.animate-on-scroll.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-```
-
-Apply `animate-on-scroll` to section-level wrappers in PHP templates (`<section class="alignfull animate-on-scroll">`) or via `className` in block patterns.
-
-### prefers-reduced-motion (Required)
-
-```css
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-  .animate-on-scroll,
-  .fade-up,
-  .fade-in,
-  .slide-in-left,
-  .slide-in-right,
-  .scale-up {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-```
-
-### Editor visibility (Required)
-
-The IntersectionObserver runs only on the front end. Without overrides, blocks in post content / patterns that set `opacity: 0` would be invisible in the editor. WordPress wraps editor content in `<div class="editor-styles-wrapper">`, so:
-
-```css
-.editor-styles-wrapper .fade-up,
-.editor-styles-wrapper .fade-in,
-.editor-styles-wrapper .slide-in-left,
-.editor-styles-wrapper .slide-in-right,
-.editor-styles-wrapper .scale-up,
-.editor-styles-wrapper .animate-on-scroll,
-.editor-styles-wrapper .stagger-children > * {
-  opacity: 1 !important;
-  transform: none !important;
-  animation: none !important;
-  transition: none !important;
-}
-```
-
-Every entrance class that starts hidden needs a matching `.editor-styles-wrapper` override.
-
-### How much animation
-
-Not every element needs it. Prioritize: hero entrance, scroll reveals on major sections, hover/transition states on cards and buttons, 1–2 decorative ambient motions. Don't animate every heading/paragraph individually — that's noise, not delight.
 
 ## Card layouts in rows
 
@@ -916,23 +711,12 @@ For equal-height, equal-width cards (with optional bottom-aligned CTAs), use the
 
 ### In block patterns / post content
 
-Use `wp:columns` with `className: "equal-cards"`. Each `wp:column` gets `verticalAlignment: "stretch"` and `width: "X%"` where X = 100 / number_of_cards (2 cards = 50%, 3 = 33.33%, 4 = 25%). All cards must sum to 100%. Images: `style="height:200px;object-fit:cover;width:100%"`.
+Use `wp:columns` with `className: "equal-cards"`. Each `wp:column` gets `verticalAlignment: "stretch"` and `width: "X%"` where X = 100 / number\_of\_cards (2 cards = 50%, 3 = 33.33%, 4 = 25%). All cards must sum to 100%. Images: `style="height:200px;object-fit:cover;width:100%"`.
 
 ```css
-.equal-cards > .wp-block-column {
-  display: flex;
-  flex-direction: column;
-  flex-grow: 0;
-}
-.equal-cards > .wp-block-column > .wp-block-group {
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-}
-.equal-cards .cta-bottom {
-  margin-top: auto;
-  justify-content: center;
-}
+.equal-cards > .wp-block-column { display: flex; flex-direction: column; flex-grow: 0; }
+.equal-cards > .wp-block-column > .wp-block-group { display: flex; flex-direction: column; flex-grow: 1; }
+.equal-cards .cta-bottom { margin-top: auto; justify-content: center; }
 ```
 
 ### In `front-page.php` / `page-{slug}.php`
@@ -943,11 +727,8 @@ Use CSS grid directly:
 <section class="alignfull features">
   <div class="alignwide features__grid">
     <article class="feature-card">
-      <h2>Fast</h2>
-      <p>Lightning-quick load times.</p>
-      <p class="cta-bottom">
-        <a class="wp-element-button" href="/learn-more/">Learn more</a>
-      </p>
+      <h2>Fast</h2><p>Lightning-quick load times.</p>
+      <p class="cta-bottom"><a class="wp-element-button" href="/learn-more/">Learn more</a></p>
     </article>
     <!-- repeat -->
   </div>
@@ -960,13 +741,8 @@ Use CSS grid directly:
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--wp--preset--spacing--50, 2rem);
 }
-.feature-card {
-  display: flex;
-  flex-direction: column;
-}
-.feature-card .cta-bottom {
-  margin-top: auto;
-}
+.feature-card { display: flex; flex-direction: column; }
+.feature-card .cta-bottom { margin-top: auto; }
 ```
 
 ## Landing Page Composition (When no design file is available)
