@@ -96,6 +96,9 @@ WordPress walks this hierarchy per request and uses the first file that exists:
 
 `front-page.php` short-circuits the homepage, and `home.php` renders the blog posts index. `is_home()` is **false** on the homepage — use `is_front_page()` instead.
 
+#### Exceptions
+Pages with little to no design, such as the privacy policy and the disclaimer pages, don't need a custom template, they can use the default page.php which should call the_content().
+
 ## theme.json Configuration
 
 The central configuration for a hybrid theme. For more context check ./references/theme.json
@@ -117,10 +120,11 @@ The central configuration for a hybrid theme. For more context check ./reference
     "appearanceTools": true,
     "layout": { "contentSize": "800px", "wideSize": "1280px" },
     "color": {
-      "palette": [ /* 5-9 colors: primary, secondary, accent, base, base-2, contrast */ ],
+      "palette": [ /* 5-9 colors: For color naming, use figma swatch names */ ],
       "defaultPalette": false,
       "defaultGradients": false
     },
+    "gradients": [ */ Main ones, from the figma file /* ]
     "typography": {
       "fontFamilies": [ /* heading + body font families */ ],
       "fontSizes": [ /* 5-8 step scale: small through huge (sm, p or md, h6-h1) */ ]
@@ -625,7 +629,7 @@ Always bring across custom CSS from the design into `style.css` that isn't achie
 
 - **Breakpoints**: Tablet `@media (max-width: 1024px)`. Mobile `@media (max-width: 767px)`.
 
-- **Section alignment**: First-level `<section>` wrappers (`alignfull`) must not set horizontal padding. Center content in an inner container with `max-width` and `margin: 0 auto` (e.g. `.alignwide`).
+- **Section alignment**: First-level `<section>` wrappers (`alignfull`) MUST NOT SET HORIZONTAL PADDING. Center content in an inner container with `max-width` and `margin: 0 auto` (e.g. `.alignwide`).
 
 ### Baseline rules every hybrid theme needs
 
