@@ -164,47 +164,54 @@ Examples:
 
 - Search form
 
-Create a dedicated visual review page: `component-library.php`
+### Component creation rules
 
-The page must visually display the component system before page templates are generated.
+- Define component arguments to mimic modern JS "props" using the $args array in WordPress's native get_template_part() function.
 
-The showcase page must include:
+- Create a dedicated visual review page: `component-library.php`
 
-- All reusable components.
+- Display full-width components (e.g., header, footer) edge-to-edge outside fixed container wrappers in component-library.php to ensure accurate rendering before layout integration.
 
-- All variants.
+- The page must visually display the component system before page templates are generated.
 
-- All documented states.
+- The showcase page must include:
 
-- Only inferred states that are necessary for the component's real interaction model, clearly labeled.
+-- All reusable components.
 
-- Desktop and mobile navigation examples where possible.
+-- All variants.
 
-- Open and closed mobile navigation states when the design or navigation behavior requires them.
+-- All documented states.
 
-Use helper classes when needed to force states for review:
+-- Only inferred states that are necessary for the component's real interaction model, clearly labeled.
 
-- `.is-hover`
+-- Desktop and mobile navigation examples where possible.
 
-- `.is-focus`
+-- Open and closed mobile navigation states when the design or navigation behavior requires them.
 
-- `.is-active`
+-Use helper classes when needed to force states for review:
 
-- `.is-current`
+-- `.is-hover`
 
-- `.is-open`
+-- `.is-focus`
 
-- `.is-disabled`
+-- `.is-active`
 
-- `.is-loading`
+-- `.is-current`
 
-- `.has-error`
+-- `.is-open`
 
-- `.has-success`
+-- `.is-disabled`
 
-These helper classes should exist only to make visual QA possible. They should mirror real pseudo-class or JavaScript states instead of creating separate designs.
+-- `.is-loading`
 
-Component implementation rules:
+-- `.has-error`
+
+-- `.has-success`
+
+- These helper classes should exist only to make visual QA possible. They should mirror real pseudo-class or JavaScript states instead of creating separate designs.
+- Be thoughtful when discerning between a component and a layout.
+
+## Component implementation rules:
 
 - Put reusable PHP component renderers or partials in `components/`.
 
