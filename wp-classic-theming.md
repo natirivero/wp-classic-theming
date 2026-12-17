@@ -22,6 +22,8 @@ When a design file is available: Read this skill first, then read and follow `th
 
 - **LOAD GOOGLE FONTS LOCALLY, NOT FROM CDN**: Download .`woff2` files into `assets/fonts/`, declare each family with `fontFace` in `theme.json` (WordPress emits `@font-face` on the front end and in the editor), never use `.ttf`, `.otf`, `fonts.googleapis.com`, or `fonts.gstatic.com`.
 
+- **LOAD SCRIPTS AND LIBRARIES LOCALLY, NOT FROM CDN**: Download the library files into `assets/libs/`, enqueue them from `functions.php` with `get_theme_file_uri()` and `wp_enqueue_script()`. Never load them from a CDN.
+
 - **PAGE CONTENT LIVES IN PHP TEMPLATES, NOT IN THE DATABASE**: Static pages (Home, About, Services, Contact, etc.) may exist in the database — the matching PHP template always wins for the route. Write each page's layout and copy directly in its template — `front-page.php` for the homepage, `page-{slug}.php` (e.g., `page-about.php`, `page-services.php`, `page-contact.php`) for every other static page — never source a page body from `the_content()` against the main query. Sub-queries (`new WP_Query()`) for self-contained strips are fine.
 
 ## Theme Architecture
@@ -70,7 +72,8 @@ theme-slug/
     |-- fonts/
     |-- images/
     |-- css/
-    `-- js/
+    |-- js/
+    `-- libs/
 ```
 
 **Negative rules:**
@@ -96,9 +99,6 @@ WordPress walks this hierarchy per request and uses the first file that exists:
 
 `front-page.php` short-circuits the homepage, and `home.php` renders the blog posts index. `is_home()` is **false** on the homepage — use `is_front_page()` instead.
 
-#### Exceptions
-Pages with little to no design, such as the privacy policy and the disclaimer pages, don't need a custom template, they can use the default page.php which should call the_content().
-
 ## theme.json Configuration
 
 The central configuration for a hybrid theme. For more context check ./references/theme.json
@@ -120,11 +120,10 @@ The central configuration for a hybrid theme. For more context check ./reference
     "appearanceTools": true,
     "layout": { "contentSize": "800px", "wideSize": "1280px" },
     "color": {
-      "palette": [ /* 5-9 colors: For color naming, use figma swatch names */ ],
+      "palette": [ /* 5-9 colors: primary, secondary, accent, base, base-2, contrast */ ],
       "defaultPalette": false,
       "defaultGradients": false
     },
-    "gradients": [ */ Main ones, from the figma file /* ]
     "typography": {
       "fontFamilies": [ /* heading + body font families */ ],
       "fontSizes": [ /* 5-8 step scale: small through huge (sm, p or md, h6-h1) */ ]
@@ -559,9 +558,20 @@ function theme_slug_widgets_init() {
 }
 add_action( 'widgets_init', 'theme_slug_widgets_init' );
 
-// Front-end style.css. Fonts come from theme.json fontFace — no font enqueue here.
+// Front-end assets. Fonts come from theme.json fontFace — no font enqueue here.
 function theme_slug_enqueue_assets() {
-    wp_enqueue_style( 'theme-slug-style', get_stylesheet_uri(), array(), wp_get_theme()->get( 'Version' ) );
+    $version = wp_get_theme()->get( 'Version' );
+
+    wp_enqueue_style( 'theme-slug-style', get_stylesheet_uri(), array(), $version );
+
+    // Alpine.js: site-wide, local, deferred. Never from a CDN.
+    wp_enqueue_script(
+        'theme-slug-alpine',
+        get_theme_file_uri( 'assets/libs/alpine.min.js' ),
+        array(),
+        '3.14.8', // Pinned Alpine version.
+        array( 'strategy' => 'defer', 'in_footer' => false )
+    );
 }
 add_action( 'wp_enqueue_scripts', 'theme_slug_enqueue_assets' );
 
@@ -629,7 +639,7 @@ Always bring across custom CSS from the design into `style.css` that isn't achie
 
 - **Breakpoints**: Tablet `@media (max-width: 1024px)`. Mobile `@media (max-width: 767px)`.
 
-- **Section alignment**: First-level `<section>` wrappers (`alignfull`) MUST NOT SET HORIZONTAL PADDING. Center content in an inner container with `max-width` and `margin: 0 auto` (e.g. `.alignwide`).
+- **Section alignment**: First-level `<section>` wrappers (`alignfull`) must not set horizontal padding. Center content in an inner container with `max-width` and `margin: 0 auto` (e.g. `.alignwide`).
 
 ### Baseline rules every hybrid theme needs
 
@@ -708,6 +718,18 @@ Generate and adapt these — examples only, don't limit yourself to them.
 .pulse-subtle { animation: pulse 2s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
 ```
+
+## Interactivity (Alpine.js)
+
+Default to CSS-only for hover, reveal, and scroll effects. For highly interactive sections (tabs, accordions, mega menus, filters, carousels, modals, multi-step forms), Alpine.js is allowed.
+
+* Alpine is enqueued site-wide from assets/libs/alpine.min.js with `defer`, per the local-libraries rule. Don't enqueue it again.
+* Only add `x-data` to sections that need it. Don't use it for static content or anything CSS can do.
+* Keep state inline with x-data on the section's wrapper. Larger logic goes in assets/js/\*.js via Alpine.data().
+* Alpine attributes (x-data, @click, :class) are plain HTML attributes, so they are fine in PHP templates. They don't count as "mixed output".
+* Print PHP values into Alpine expressions with esc\_attr( wp\_json\_encode( $value ) ).
+* Add x-cloak and a `[x-cloak]{display:none!important}` rule in style.css to prevent flashes of unstyled content.
+* Style states with classes that use --wp--preset--\* variables. No hard-coded values inside :style bindings.
 
 ## Card layouts in rows
 
